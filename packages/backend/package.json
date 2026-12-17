@@ -1,0 +1,22 @@
+{
+  "name": "backend",
+  "module": "index.ts",
+  "exports": {
+    ".": "./index.ts",
+    "./router": "./router.ts"
+  },
+  "type": "module",
+  "private": true,
+  "devDependencies": {
+    "@types/bun": "latest"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  },
+  "dependencies": {
+    "@trpc/server": "^11.36.17",
+    "dotenv": "^18.0.10",
+    "prisma": "^7",
+    "zod": "^4.6.7"
+  }
+}

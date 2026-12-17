@@ -1,0 +1,79 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  OWNER
+  MEMBER
+  VIEWER
+}
+
+model Tenant {
+  id String @id @default(cuid())
+  name String
+  keystoneObject Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  users User[]
+  spaces Space[]
+}
+
+model User {
+  id String @id @default(cuid())
+  email String @unique
+  name String
+  keystoneObject Json
+  tenantId String
+  tenant Tenant @relation(fields: [tenantId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  spaces Space[]
+  members SpaceMember[]
+}
+
+model Space {
+  id String @id @default(cuid())
+  tenantId String
+  ownedById String
+  tenant Tenant @relation(fields: [tenantId], references: [id])
+  ownedBy User @relation(fields: [ownedById], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  members SpaceMember[]
+  pages Page[]
+}
+
+model SpaceMember {
+  id String @id @default(cuid())
+  spaceId String
+  userId String
+  space Space @relation(fields: [spaceId], references: [id])
+  user User @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  role Role @default(MEMBER)
+}
+
+model Page {
+  id String @id @default(cuid())
+  spaceId String
+  space Space @relation(fields: [spaceId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  parentPageId String?
+  parentPage Page? @relation("PageToPage", fields: [parentPageId], references: [id])
+  childPages Page[] @relation("PageToPage")
+  name String
+  content Json
+  editHistory Json[]
+}
