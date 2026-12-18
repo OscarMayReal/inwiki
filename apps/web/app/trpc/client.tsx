@@ -5,6 +5,7 @@ import { createTRPCClient, httpBatchLink, routerType } from "@trpc/client"
 import { createTRPCContext } from "@trpc/tanstack-react-query"
 import type { AppRouter } from "backend/router"
 import { useState } from "react"
+import { getSessionId } from "@/app/session"
 
 const { TRPCProvider, useTRPC, useTRPCClient } = createTRPCContext<AppRouter>()
 
@@ -17,7 +18,18 @@ export function TRPCReactProvider({ children }: { children: React.ReactNode }) {
   const [trpcClient] = useState(() =>
     createTRPCClient<AppRouter>({
       router: routerType<AppRouter>(),
-      links: [httpBatchLink({ url: getApiUrl() })],
+      links: [
+        httpBatchLink({
+          url: getApiUrl(),
+          headers: () => {
+            const token = getSessionId()
+            return token ? { authorization: `Bearer ${token}` } : {}
+          },
+          fetch(url, options) {
+            return fetch(url, { ...options, credentials: "include" })
+          },
+        }),
+      ],
     })
   )
 

@@ -1,6 +1,9 @@
 import { Button } from "@workspace/ui/components/button"
+import { Separator } from "@workspace/ui/components/separator"
 import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarMenuButton, SidebarProvider } from "@workspace/ui/components/sidebar"
-import { ActivityIcon, BookOpenIcon, HomeIcon, ListIcon, PlusCircleIcon, PlusIcon, SearchIcon, UserIcon } from "lucide-react"
+import { ActivityIcon, BookIcon, BookOpenIcon, FileIcon, HomeIcon, ListIcon, PlusCircleIcon, PlusIcon, SearchIcon } from "lucide-react"
+import { UserMenu } from "@/app/user-menu"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@workspace/ui/components/dropdown-menu"
 
 export default function InWikiLayout({
   children,
@@ -20,15 +23,23 @@ export default function InWikiLayout({
             <Button variant={"ghost"} className="flex-1 justify-start">
                 <BookOpenIcon /> InWiki
             </Button>
-            <Button variant={"ghost"} size={"icon"}>
-                <UserIcon />
-            </Button>
+            <UserMenu />
             <Button variant={"ghost"} size={"icon"}>
                 <SearchIcon />
             </Button>
-            <Button variant={"ghost"} size={"icon"}>
-                <PlusCircleIcon />
-            </Button>
+            <DropdownMenu>
+                <DropdownMenuTrigger render={<Button variant={"ghost"} size={"icon"}>
+                    <PlusCircleIcon />
+                </Button>} />
+                <DropdownMenuContent>
+                    <DropdownMenuItem>
+                        <BookIcon />Space
+                    </DropdownMenuItem>
+                    <DropdownMenuItem disabled>
+                        <FileIcon />Page
+                    </DropdownMenuItem>
+                </DropdownMenuContent>
+            </DropdownMenu>
         </SidebarHeader>
         <SidebarContent>
             <SidebarGroup>
@@ -47,6 +58,25 @@ export default function InWikiLayout({
                     </SidebarMenuButton>
                 </SidebarGroupContent>
             </SidebarGroup>
+            <SidebarGroup>
+                <SidebarGroupLabel>
+                    Pinned Spaces
+                </SidebarGroupLabel>
+                <SidebarGroupContent>
+                    <SidebarMenuButton>
+                        <BookIcon /> Space 1
+                    </SidebarMenuButton>
+                    <SidebarMenuButton>
+                        <BookIcon /> Space 2
+                    </SidebarMenuButton>
+                    <SidebarMenuButton>
+                        <BookIcon /> Space 3
+                    </SidebarMenuButton>
+                </SidebarGroupContent>
+            </SidebarGroup>
+            <div id="PageSwitcherArea">
+                <Separator className="mt-2 mx-4 !w-auto" />
+            </div>
         </SidebarContent>
       </Sidebar>
     </SidebarProvider>

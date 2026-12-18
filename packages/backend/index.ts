@@ -1,11 +1,13 @@
 import { fetchRequestHandler } from "@trpc/server/adapters/fetch"
 import { appRouter } from "./router"
+import { sessionIdContext } from "./trpc"
 
 export { appRouter } from "./router"
 export type { AppRouter } from "./router"
 
 const corsHeaders = {
-  "Access-Control-Allow-Headers": "content-type",
+  "Access-Control-Allow-Credentials": "true",
+  "Access-Control-Allow-Headers": "content-type, authorization",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
   "Access-Control-Allow-Origin":
     process.env.WEB_ORIGIN ?? "http://localhost:3000",
@@ -28,7 +30,7 @@ const server = Bun.serve({
       endpoint: "/trpc",
       req: request,
       router: appRouter,
-      createContext: () => ({}),
+      createContext: () => sessionIdContext({ req: request }),
       responseMeta: () => ({ headers: corsHeaders }),
     })
   },
