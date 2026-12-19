@@ -1,15 +1,19 @@
+"use client"
 import { Button } from "@workspace/ui/components/button"
 import { Separator } from "@workspace/ui/components/separator"
-import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarMenuButton, SidebarProvider } from "@workspace/ui/components/sidebar"
+import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarInset, SidebarMenuButton, SidebarProvider } from "@workspace/ui/components/sidebar"
 import { ActivityIcon, BookIcon, BookOpenIcon, FileIcon, HomeIcon, ListIcon, PlusCircleIcon, PlusIcon, SearchIcon } from "lucide-react"
 import { UserMenu } from "@/app/user-menu"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@workspace/ui/components/dropdown-menu"
+import { CreateSpaceDialog } from "@/components/createSpaceDialog"
+import { useState } from "react"
 
 export default function InWikiLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
+    const [createDialogOpen, setCreateDialogOpen] = useState(false)
   return (
     <SidebarProvider className="relative">
       {/* <div className="fixed top-0 left-0 z-999 flex h-[50px] w-dvw flex-row items-center border-b-1 bg-muted">
@@ -17,6 +21,7 @@ export default function InWikiLayout({
           <BookOpenIcon /> InWiki
         </Button>
       </div> */}
+      <CreateSpaceDialog open={createDialogOpen} setOpen={setCreateDialogOpen} />
       <Sidebar>
         {/* <SidebarHeader className="h-[50px]" /> */}
         <SidebarHeader className="pb-0 mb-0 flex flex-row h-auto gap-0">
@@ -32,7 +37,7 @@ export default function InWikiLayout({
                     <PlusCircleIcon />
                 </Button>} />
                 <DropdownMenuContent>
-                    <DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => setCreateDialogOpen(true)}>
                         <BookIcon />Space
                     </DropdownMenuItem>
                     <DropdownMenuItem disabled>
@@ -58,7 +63,7 @@ export default function InWikiLayout({
                     </SidebarMenuButton>
                 </SidebarGroupContent>
             </SidebarGroup>
-            <SidebarGroup>
+            {/* <SidebarGroup>
                 <SidebarGroupLabel>
                     Pinned Spaces
                 </SidebarGroupLabel>
@@ -73,12 +78,14 @@ export default function InWikiLayout({
                         <BookIcon /> Space 3
                     </SidebarMenuButton>
                 </SidebarGroupContent>
-            </SidebarGroup>
+            </SidebarGroup> */}
             <div id="PageSwitcherArea">
-                <Separator className="mt-2 mx-4 !w-auto" />
             </div>
         </SidebarContent>
       </Sidebar>
+      <SidebarInset>
+        {children}
+      </SidebarInset>
     </SidebarProvider>
   )
 }

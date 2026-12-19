@@ -1,9 +1,9 @@
 "use client"
 
 import type { AuthState } from "keystone-lib"
-import { createContext, useContext, useEffect, useMemo } from "react"
-import { setSessionId } from "./session"
+import { createContext, useContext, useMemo } from "react"
 import { useAppAuth } from "./appAuth"
+import { TRPCReactProvider } from "./trpc/client"
 
 type AuthContextValue = {
   user: NonNullable<AuthState["data"]>["user"] | null
@@ -16,10 +16,6 @@ const AuthContext = createContext<AuthContextValue | null>(null)
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const auth = useAppAuth()
 
-  useEffect(() => {
-    setSessionId(auth.data?.sessionId ?? null)
-  }, [auth.data?.sessionId])
-
   const value = useMemo<AuthContextValue>(() => ({
     user: auth.data?.user ?? null,
     isLoading: !auth.loaded,
@@ -29,7 +25,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     },
   }), [auth.data?.user, auth.loaded])
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
+  return (
+    <AuthContext.Provider value={value}>
+      <TRPCReactProvider
+        key={auth.data?.sessionId ?? "anonymous"}
+        sessionId={auth.data?.sessionId}
+      >
+        {children}
+      </TRPCReactProvider>
+    </AuthContext.Provider>
+  )
 }
 
 export function useAuth() {

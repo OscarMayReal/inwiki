@@ -4,7 +4,6 @@ import "@workspace/ui/globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
 import { cn } from "@workspace/ui/lib/utils"
 import { TooltipProvider } from "@workspace/ui/components/tooltip"
-import { TRPCReactProvider } from "@/app/trpc/client"
 import { AuthProvider } from "@/app/auth-provider"
 
 const figtree = Figtree({ subsets: ["latin"], variable: "--font-sans" })
@@ -31,13 +30,11 @@ export default function RootLayout({
       )}
     >
       <body>
-        <TRPCReactProvider>
-          <AuthProvider>
-            <TooltipProvider>
-              <ThemeProvider>{children}</ThemeProvider>
-            </TooltipProvider>
-          </AuthProvider>
-        </TRPCReactProvider>
+        <AuthProvider>
+          <TooltipProvider>
+            <ThemeProvider>{children}</ThemeProvider>
+          </TooltipProvider>
+        </AuthProvider>
       </body>
     </html>
   )
