@@ -44,11 +44,13 @@ export function useUploadFile({
         },
       });
 
-      setUploadedFile(res[0]);
+      const uploaded = res[0];
+      if (!uploaded) throw new Error('Upload returned no file.');
 
-      onUploadComplete?.(res[0]);
+      setUploadedFile(uploaded);
+      onUploadComplete?.(uploaded);
 
-      return uploadedFile;
+      return uploaded;
     } catch (error) {
       const errorMessage = getErrorMessage(error);
 

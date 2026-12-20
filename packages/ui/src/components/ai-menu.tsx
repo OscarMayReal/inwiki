@@ -56,7 +56,7 @@ import {
   Popover,
   PopoverAnchor,
   PopoverContent,
-} from '@workspace/ui/components/popover';
+} from '@workspace/ui/components/editor-popover';
 import { cn } from '@workspace/ui/lib/utils';
 import { commentPlugin } from '@/components/editor/plugins/comment-kit';
 
@@ -589,8 +589,9 @@ export const AIMenuItems = ({
   }, [menuState]);
 
   React.useEffect(() => {
-    if (menuGroups.length > 0 && menuGroups[0].items.length > 0) {
-      setValue(menuGroups[0].items[0].value);
+    const firstItem = menuGroups[0]?.items[0];
+    if (firstItem) {
+      setValue(firstItem.value);
     }
   }, [menuGroups, setValue]);
 

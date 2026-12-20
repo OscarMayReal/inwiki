@@ -4,7 +4,7 @@ import { EMPTY_EDITOR_VALUE, PlateEditor } from "@/components/editor/plate-edito
 import type { Value } from "platejs";
 import { Button } from "@workspace/ui/components/button";
 import { ChevronDownIcon, FileIcon, SaveIcon, TextIcon, TrashIcon, XIcon } from "lucide-react";
-import { Usable, use, useEffect, useState } from "react";
+import { use, useEffect, useState } from "react";
 import { useWebMCP } from "use-webmcp-tool";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/dropdown-menu";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/dialog";
@@ -12,7 +12,7 @@ import { Input } from "@/components/input";
 import z from "zod";
 import { useRouter } from "next/navigation";
 
-export default function({params}: {params: Usable<{spaceid: string, pageid: string}>}) {
+export default function({params}: {params: Promise<{spaceid: string, pageid: string}>}) {
     const router = useRouter()
     const {spaceid, pageid} = use(params)
     const [renameOpen, setRenameOpen] = useState(false)
@@ -42,9 +42,9 @@ export default function({params}: {params: Usable<{spaceid: string, pageid: stri
     })
 
     useEffect(() => {
-        if (value === null && !page.isLoading && !page.error && page.data !== null) {
+        if (value === null && !page.isLoading && !page.error && page.data != null) {
             setValue(Array.isArray(page.data?.content) ? page.data.content as Value : EMPTY_EDITOR_VALUE),
-            setName(page.data?.name)
+            setName(page.data.name)
         }
     }, [value, page.isLoading, page.error, page.data])
 
@@ -64,7 +64,8 @@ export default function({params}: {params: Usable<{spaceid: string, pageid: stri
         inputSchema: z.object({
             name: z.string()
         }).toJSONSchema(),
-        execute: async ({name}) => {
+        execute: async (args) => {
+            const { name } = z.object({ name: z.string() }).parse(args)
             return await saveMutation.mutateAsync({ id: pageid, name })
         }
     })

@@ -1,35 +1,25 @@
 "use client"
 
 import { trpc } from "@/app/trpc/client"
-import { createPortal } from "react-dom"
-import { Separator } from "@workspace/ui/components/separator"
-import { SidebarGroup, SidebarGroupLabel, SidebarGroupContent, SidebarMenuButton } from "@workspace/ui/components/sidebar"
+import { SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarMenuButton } from "@workspace/ui/components/sidebar"
 import { BookIcon } from "lucide-react"
 import { useRouter } from "next/navigation"
 
 export default function InWikiHome() {
-  const health = trpc.health.useQuery()
   const spaces = trpc.space.list.useQuery()
-  const pageSwitcherArea = document.getElementById("PageSwitcherArea")
   const router = useRouter()
 
-  if (!pageSwitcherArea) return null
-
-  return <>
-    <div className="p-6">
-      {createPortal(<>
-        {/* <Separator className="mt-2 mx-4 !w-auto" /> */}
-        <SidebarGroup>
-            <SidebarGroupLabel>
-                Your Spaces
-            </SidebarGroupLabel>
-            <SidebarGroupContent>
-                {spaces.data && spaces.data.length > 0 ? spaces.data.map(item => <SidebarMenuButton key={item.id} onClick={() => router.push("/app/space/" + item.id)}>
-                    <BookIcon /> {item.name}
-                </SidebarMenuButton>) : <p className="text-xs text-secondary-foreground/50 w-full items-center flex flex-col p-4">No Spaces</p>}
-            </SidebarGroupContent>
-        </SidebarGroup>
-      </>, pageSwitcherArea)}
-    </div>
-  </>
+  return <main className="p-6">
+    <SidebarGroup className="pt-1 pb-1">
+      <SidebarGroupLabel>Your Spaces</SidebarGroupLabel>
+      <SidebarGroupContent>
+        {spaces.data && spaces.data.length > 0 ? spaces.data.map(item => <SidebarMenuButton
+          key={item.id}
+          onClick={() => router.push("/app/space/" + item.id)}
+        >
+          <BookIcon /> {item.name}
+        </SidebarMenuButton>) : <p className="text-xs text-secondary-foreground/50 w-full items-center flex flex-col p-4">No Spaces</p>}
+      </SidebarGroupContent>
+    </SidebarGroup>
+  </main>
 }

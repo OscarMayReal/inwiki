@@ -23,7 +23,7 @@ import {
   PopoverAnchor,
   PopoverContent,
   PopoverTrigger,
-} from '@workspace/ui/components/popover';
+} from '@workspace/ui/components/editor-popover';
 import { commentPlugin } from '@/components/editor/plugins/comment-kit';
 import type { TDiscussion } from '@/components/editor/plugins/discussion-kit';
 import { useBlockDiscussionItems } from '@/lib/block-discussion-index';
@@ -210,13 +210,13 @@ const BlockCommentContent = ({ children, element }: PlateElementProps) => {
 
         {totalCount > 0 && (
           <div className="relative left-0 size-0 select-none">
-            <PopoverTrigger render={<Button variant="ghost" className="!px-1.5 mt-1 ml-1 flex h-6 gap-1 py-0 text-muted-foreground/80 hover:text-muted-foreground/80 data-[active=true]:bg-muted" data-active={open} contentEditable={false} />}>{suggestionsCount > 0 && discussionsCount === 0 && (
+            <PopoverTrigger asChild><Button variant="ghost" className="!px-1.5 mt-1 ml-1 flex h-6 gap-1 py-0 text-muted-foreground/80 hover:text-muted-foreground/80 data-[active=true]:bg-muted" data-active={open} contentEditable={false}>{suggestionsCount > 0 && discussionsCount === 0 && (
                                         <PencilLineIcon className="size-4 shrink-0" />
                                       )}{suggestionsCount === 0 && discussionsCount > 0 && (
                                         <MessageSquareTextIcon className="size-4 shrink-0" />
                                       )}{suggestionsCount > 0 && discussionsCount > 0 && (
                                         <MessagesSquareIcon className="size-4 shrink-0" />
-                                      )}<span className="font-semibold text-xs">{totalCount}</span></PopoverTrigger>
+                                      )}<span className="font-semibold text-xs">{totalCount}</span></Button></PopoverTrigger>
           </div>
         )}
       </Popover>

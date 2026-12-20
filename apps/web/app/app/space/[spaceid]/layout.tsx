@@ -4,12 +4,12 @@ import { Separator } from "@workspace/ui/components/separator";
 import { SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarMenuButton } from "@workspace/ui/components/sidebar";
 import { BookIcon, FileIcon, UsersIcon } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
-import { type ReactNode, type Usable, use, useEffect, useState } from "react";
+import { type ReactNode, use, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useWebMCP } from "use-webmcp-tool";
 import z from "zod";
 
-export default function SpaceLayout({params, children}: {params: Usable<{spaceid: string}>, children: ReactNode}) {
+export default function SpaceLayout({params, children}: {params: Promise<{spaceid: string}>, children: ReactNode}) {
     const {spaceid} = use(params)
     const [pageSwitcherArea, setPageSwitcherArea] = useState<HTMLElement | null>(null)
     useEffect(() => {
@@ -51,10 +51,11 @@ export default function SpaceLayout({params, children}: {params: Usable<{spaceid
         inputSchema: z.object({
             name: z.string()
         }).toJSONSchema(),
-        execute: async ({name}) => {
+        execute: async (args) => {
+            const { name } = z.object({ name: z.string() }).parse(args)
             return await createPage.mutateAsync({
                 name,
-                spaceId: space.data?.id
+                spaceId: spaceid
             })
         }
     })

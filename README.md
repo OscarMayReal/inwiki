@@ -1,21 +1,67 @@
-# shadcn/ui monorepo template
+## InWiki
+A simple internal wiki platform
+InWiki is a simple internal wiki platforml, like Jira. it authenticated with KeyStone, and is multitenant, so can be run for multiple organizations. it also has webMCP support, so agents ca interact with it (requires a compatible harness, browser, and modelm like the chatGPT app with its internal browser and a terra/sol model)
 
-This is a Next.js monorepo template with shadcn/ui.
+## Requirements
 
-## Adding components
+- Node.js 20.9 or newer
+- Bun 1.3.14
 
-To add components to your app, run the following command at the root of your `web` app:
+## Build
 
-```bash
-pnpm dlx shadcn@latest add button -c apps/web
+1. Install dependencies from the repository root:
+
+   ```sh
+   bun install
+   ```
+
+2. Configure the environment files before building:
+
+   - `apps/web/.env` needs the web app and Keystone URLs and app ID.
+   - `packages/backend/.env` needs the database URL, server port, web origin, and Keystone app credentials.
+
+   Use the values for your environment; do not commit secrets.
+
+### Environment variables
+
+Copy each example file to `.env` in the same directory and fill in the values:
+
+```sh
+cp apps/web/env.example apps/web/.env
+cp packages/backend/env.example packages/backend/.env
 ```
 
-This will place the ui components in the `packages/ui/src/components` directory.
+`apps/web/.env`:
 
-## Using components
+| Variable | Purpose |
+| --- | --- |
+| `NEXT_PUBLIC_API_URL` | Backend API origin (defaults to `http://localhost:3001`). |
+| `NEXT_PUBLIC_APP_ID` | Keystone application ID used by the web client. |
+| `NEXT_PUBLIC_KEYSTONE_URL` | Keystone API base URL. |
+| `NEXT_PUBLIC_KEYSTONE_FRONTEND_URL` | Keystone frontend URL used for sign-in. |
 
-To use the components in your app, import them from the `ui` package.
+`packages/backend/.env`:
 
-```tsx
-import { Button } from "@workspace/ui/components/button";
+| Variable | Purpose |
+| --- | --- |
+| `DATABASE_URL` | PostgreSQL connection URL used by Prisma. |
+| `PORT` | Backend HTTP port (defaults to `3001`). |
+| `WEB_ORIGIN` | Web app origin allowed by the backend, such as `https://localhost:3000` in development. |
+| `KEYSTONE_URL` | Keystone API base URL. |
+| `APP_ID` | Keystone application ID. |
+| `APP_SECRET` | Keystone application secret. Keep this private. |
+
+3. Build all workspace packages and the web app:
+
+   ```sh
+   bun run build
+   ```
+
+To start the built web app:
+
+```sh
+cd apps/web
+bun run start
 ```
+
+For local development, run `bun run dev` from the repository root. The web app uses HTTPS in development.

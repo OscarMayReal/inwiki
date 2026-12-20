@@ -365,7 +365,7 @@ const fakeStreamText = ({
         await new Promise((resolve) => setTimeout(resolve, 10));
 
         // For comments and tables, send data events directly
-        for (const block of blocks) {
+        for (const [i, block] of blocks.entries()) {
           for (const chunk of block) {
             await new Promise((resolve) => setTimeout(resolve, chunk.delay));
 
@@ -396,8 +396,7 @@ const fakeStreamText = ({
         );
         await new Promise((resolve) => setTimeout(resolve, 10));
 
-        for (let i = 0; i < blocks.length; i++) {
-          const block = blocks[i];
+        for (const [i, block] of blocks.entries()) {
 
           // Stream the block content
           for (const chunk of block) {

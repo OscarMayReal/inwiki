@@ -2,7 +2,7 @@
 import { trpc } from "@/app/trpc/client"
 import { usePathname } from "next/navigation"
 import { useRouter } from "next/navigation"
-import { Usable, use, useState } from "react"
+import { use, useState } from "react"
 import { Item, ItemActions, ItemContent, ItemGroup, ItemMedia, ItemTitle } from "@workspace/ui/components/item"
 import { BookIcon, BookOpenIcon, FileIcon, MoreHorizontalIcon, PlusCircleIcon, TrashIcon, UserIcon, UserPlusIcon, UsersIcon, XIcon } from "lucide-react"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs"
@@ -21,9 +21,8 @@ const roleOptions = [
 ] as const
 type InviteRole = typeof roleOptions[number]["value"]
 
-export default function({params}: {params: Usable<{spaceid: string}>}) {
+export default function({params}: {params: Promise<{spaceid: string}>}) {
     const {spaceid} = use(params)
-    const pageSwitcherArea = document.getElementById("PageSwitcherArea")
     const router = useRouter()
     const pathname = usePathname()
     const [addUserDialogOpen, setAddUserDialogOpen] = useState(false)
@@ -32,6 +31,7 @@ export default function({params}: {params: Usable<{spaceid: string}>}) {
     const space = trpc.space.get.useQuery({
         id: spaceid
     })
+    const membership = trpc.space.getMembership.useQuery({ spaceId: spaceid })
 
     const deletePage = trpc.space.deletePage.useMutation({
         onSuccess: () => {
@@ -92,7 +92,7 @@ export default function({params}: {params: Usable<{spaceid: string}>}) {
                             <Button variant={"outline"} onClick={() => setPageToDelete(null)}>
                                 <XIcon /> Cancel
                             </Button>
-                            <Button variant={"destructive"} onClick={() => deletePage.mutate({id: pageToDelete})}>
+                            <Button variant={"destructive"} onClick={() => { if (pageToDelete) deletePage.mutate({id: pageToDelete}) }}>
                                 <TrashIcon /> Delete
                             </Button>
                         </DialogFooter>
@@ -139,7 +139,7 @@ export default function({params}: {params: Usable<{spaceid: string}>}) {
                             <Button variant={"outline"} onClick={() => setMembershipToDelete(null)}>
                                 <XIcon /> Cancel
                             </Button>
-                            <Button variant={"destructive"} onClick={() => deleteMembership.mutate({id: membershipToDelete})}>
+                            <Button variant={"destructive"} onClick={() => { if (membershipToDelete) deleteMembership.mutate({id: membershipToDelete}) }}>
                                 <TrashIcon /> Remove
                             </Button>
                         </DialogFooter>
@@ -202,7 +202,7 @@ export default function({params}: {params: Usable<{spaceid: string}>}) {
                                         {item.user.name}
                                     </ItemTitle>
                                 </ItemContent>
-                                <ItemActions className="p-0" onClick={(ev) => ev.stopPropagation()}>
+                                {membership.data?.role === "OWNER" && membership.data.id !== item.id && <ItemActions className="p-0" onClick={(ev) => ev.stopPropagation()}>
                                     <DropdownMenu>
                                         <DropdownMenuTrigger render={<Button variant="ghost" size="icon"><MoreHorizontalIcon /></Button>} />
                                         <DropdownMenuContent>
@@ -211,7 +211,7 @@ export default function({params}: {params: Usable<{spaceid: string}>}) {
                                             </DropdownMenuItem>
                                         </DropdownMenuContent>
                                     </DropdownMenu>
-                                </ItemActions>
+                                </ItemActions>}
                             </Item>
                         </div>
                     })}

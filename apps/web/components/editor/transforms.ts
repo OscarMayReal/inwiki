@@ -142,7 +142,7 @@ export const insertBlock = (
 
       return;
     }
-    if (type in insertBlockMap) {
+    if (insertBlockMap[type]) {
       insertBlockMap[type](editor, type);
     } else {
       editor.tf.insertNodes(editor.api.create.block({ type }), {
@@ -219,7 +219,7 @@ export const setBlockType = (
       if (node[KEYS.listType]) {
         editor.tf.unsetNodes([KEYS.listType, 'indent'], { at: path });
       }
-      if (type in setBlockMap) {
+      if (setBlockMap[type]) {
         return setBlockMap[type](editor, type, entry);
       }
       if (node.type !== type) {

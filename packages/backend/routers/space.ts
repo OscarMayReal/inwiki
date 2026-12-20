@@ -310,8 +310,12 @@ export const spaceRouter = t.router({
                     }
                 }
             })
+            if (membership?.userId === opts.ctx.user.id) throw new TRPCError({
+                message: "You cannot remove yourself from a space",
+                code: "FORBIDDEN"
+            })
             const ownMembership = membership?.space?.members.find(item => item.userId == opts.ctx.session.user.id)
-            if (membership?.userId !== opts.ctx.user.id && ownMembership?.role !== "OWNER") throw new TRPCError({
+            if (ownMembership?.role !== "OWNER") throw new TRPCError({
                 message: "Unauthorised",
                 code: "UNAUTHORIZED"
             })

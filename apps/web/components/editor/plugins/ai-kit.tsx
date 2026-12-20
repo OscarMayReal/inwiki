@@ -1,6 +1,5 @@
 'use client';
 
-import cloneDeep from 'lodash/cloneDeep.js';
 import { BaseAIPlugin, withAIBatch } from '@platejs/ai';
 import {
   AIChatPlugin,
@@ -49,7 +48,7 @@ export const aiChatPlugin = AIChatPlugin.extend({
               startInEmptyParagraph &&
               startBlock &&
               ElementApi.isElement(startBlock)
-                ? [cloneDeep(startBlock)]
+                ? [structuredClone(startBlock)]
                 : [],
           });
 

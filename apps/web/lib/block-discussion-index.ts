@@ -298,7 +298,7 @@ const toResolvedSuggestion = ({
     }
   });
 
-  const suggestionData = getSuggestionData(sortedEntries[0][0]);
+  const suggestionData = sortedEntries[0] && getSuggestionData(sortedEntries[0][0]);
 
   if (!suggestionData) return null;
 
