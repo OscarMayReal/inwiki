@@ -7,13 +7,17 @@ import { UserMenu } from "@/app/user-menu"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@workspace/ui/components/dropdown-menu"
 import { CreateSpaceDialog } from "@/components/createSpaceDialog"
 import { useState } from "react"
+import { useParams } from "next/navigation"
+import { CreatePageDialog } from "@/components/createPageDialog"
 
 export default function InWikiLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
+    const params = useParams()
     const [createDialogOpen, setCreateDialogOpen] = useState(false)
+    const [createPageOpen, setCreatePageOpen] = useState(false)
   return (
     <SidebarProvider className="relative">
       {/* <div className="fixed top-0 left-0 z-999 flex h-[50px] w-dvw flex-row items-center border-b-1 bg-muted">
@@ -22,6 +26,7 @@ export default function InWikiLayout({
         </Button>
       </div> */}
       <CreateSpaceDialog open={createDialogOpen} setOpen={setCreateDialogOpen} />
+      <CreatePageDialog open={createPageOpen} setOpen={setCreatePageOpen} spaceId={params.spaceid} />
       <Sidebar>
         {/* <SidebarHeader className="h-[50px]" /> */}
         <SidebarHeader className="pb-0 mb-0 flex flex-row h-auto gap-0">
@@ -40,7 +45,7 @@ export default function InWikiLayout({
                     <DropdownMenuItem onClick={() => setCreateDialogOpen(true)}>
                         <BookIcon />Space
                     </DropdownMenuItem>
-                    <DropdownMenuItem disabled>
+                    <DropdownMenuItem disabled={params.spaceid == undefined} onClick={() => setCreatePageOpen(true)}>
                         <FileIcon />Page
                     </DropdownMenuItem>
                 </DropdownMenuContent>
