@@ -2,6 +2,8 @@ import z from "zod"
 import { prisma } from "../prisma"
 import { authProcedure, t } from "../trpc"
 import { TRPCError } from "@trpc/server"
+import { connect } from "bun"
+import { Role } from "../generated/prisma/enums"
 
 export const spaceRouter = t.router({
     list: authProcedure
@@ -31,7 +33,8 @@ export const spaceRouter = t.router({
                     members: {
                         create: {
                             userId: opts.ctx.user.id,
-                            role: "OWNER"
+                            role: "OWNER",
+                            accepted: true
                         }
                     }
                 }
@@ -49,8 +52,12 @@ export const spaceRouter = t.router({
                     id: opts.input.id
                 },
                 include: {
-                    members: true,
-                    pages: true
+                    members: {
+                        include: {
+                            user: true
+                        }
+                    },
+                    pages: true,
                 }
             })
             const membership = space?.members.find(item => item.userId == opts.ctx.session.user.id)
@@ -97,7 +104,7 @@ export const spaceRouter = t.router({
                 code: "NOT_FOUND"
             })
             const membership = space?.members.find(item => item.userId == opts.ctx.session.user.id)
-            if (!membership) throw new TRPCError({
+            if (!membership || membership.role == "VIEWER") throw new TRPCError({
                 message: "Unauthorised",
                 code: "UNAUTHORIZED"
             })
@@ -215,5 +222,104 @@ export const spaceRouter = t.router({
                 }
             })
             return deletePage
+        }),
+
+    inviteMember: authProcedure
+        .input(z.object({
+            email: z.string().trim().pipe(z.email()),
+            spaceId: z.string(),
+            role: z.enum(Role)
+        }))
+        .mutation(async (opts) => {
+            const space = await prisma.space.findUnique({
+                where: {
+                    id: opts.input.spaceId
+                },
+                include: {
+                    members: true,
+                    pages: true
+                }
+            })
+            if (!space) throw new TRPCError({
+                message: "Space not found",
+                code: "NOT_FOUND"
+            })
+            const membership = space?.members.find(item => item.userId == opts.ctx.session.user.id)
+            if (!membership || membership.role !== "OWNER") throw new TRPCError({
+                message: "Unauthorised",
+                code: "UNAUTHORIZED"
+            })
+            const user = await prisma.user.findFirst({
+                where: {
+                    email: { equals: opts.input.email, mode: "insensitive" }
+                }
+            })
+            if (!user) throw new TRPCError({
+                message: "User not found. Ask them to sign in to Inwiki before inviting them.",
+                code: "NOT_FOUND"
+            })
+            return await prisma.spaceMember.create({
+                data: {
+                    spaceId: opts.input.spaceId,
+                    userId: user?.id,
+                    role: opts.input.role
+                }
+            })
+        }),
+
+    acceptMembership: authProcedure
+        .input(z.object({
+            id: z.string()
+        }))
+        .mutation(async (opts) => {
+            const membership = await prisma.spaceMember.findUnique({
+                where: {
+                    id: opts.input.id
+                }
+            })
+            if (membership?.userId !== opts.ctx.user.id) throw new TRPCError({
+                message: "Unauthorised",
+                code: "UNAUTHORIZED"
+            })
+            const newMembership = await prisma.spaceMember.update({
+                where: {
+                    id: opts.input.id
+                },
+                data: {
+                    accepted: true
+                }
+            })
+            return newMembership
+        }),
+
+    DeleteMembership: authProcedure
+        .input(z.object({
+            id: z.string()
+        }))
+        .mutation(async (opts) => {
+            const membership = await prisma.spaceMember.findUnique({
+                where: {
+                    id: opts.input.id
+                },
+                include: {
+                    user: true,
+                    space: {
+                        include: {
+                            members: true
+                        }
+                    }
+                }
+            })
+            const ownMembership = membership?.space?.members.find(item => item.userId == opts.ctx.session.user.id)
+            if (membership?.userId !== opts.ctx.user.id && ownMembership?.role !== "OWNER") throw new TRPCError({
+                message: "Unauthorised",
+                code: "UNAUTHORIZED"
+            })
+            const newMembership = await prisma.spaceMember.delete({
+                where: {
+                    id: opts.input.id
+                }
+            })
+            return newMembership
         })
 })

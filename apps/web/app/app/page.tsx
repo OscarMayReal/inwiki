@@ -1,7 +1,6 @@
 "use client"
 
 import { trpc } from "@/app/trpc/client"
-import { AuthGuard } from "@/app/auth-guard"
 import { createPortal } from "react-dom"
 import { Separator } from "@workspace/ui/components/separator"
 import { SidebarGroup, SidebarGroupLabel, SidebarGroupContent, SidebarMenuButton } from "@workspace/ui/components/sidebar"
@@ -16,7 +15,7 @@ export default function InWikiHome() {
 
   if (!pageSwitcherArea) return null
 
-  return <AuthGuard>
+  return <>
     <div className="p-6">
       {createPortal(<>
         {/* <Separator className="mt-2 mx-4 !w-auto" /> */}
@@ -32,5 +31,5 @@ export default function InWikiHome() {
         </SidebarGroup>
       </>, pageSwitcherArea)}
     </div>
-  </AuthGuard>
+  </>
 }
