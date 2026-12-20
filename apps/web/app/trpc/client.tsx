@@ -9,7 +9,7 @@ import { useState } from "react"
 const trpc = createTRPCReact<AppRouter>()
 
 function getApiUrl() {
-  return `${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001"}/trpc`
+  return `${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3701"}/trpc`
 }
 
 export function TRPCReactProvider({

@@ -10,11 +10,11 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "content-type, authorization",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
   "Access-Control-Allow-Origin":
-    process.env.WEB_ORIGIN ?? "http://localhost:3000",
+    process.env.WEB_ORIGIN ?? "http://localhost:3700",
 }
 
 const server = Bun.serve({
-  port: Number(process.env.PORT ?? 3001),
+  port: Number(process.env.PORT ?? 3701),
   fetch(request) {
     const url = new URL(request.url)
 

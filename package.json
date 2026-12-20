@@ -5,6 +5,7 @@
   "scripts": {
     "build": "turbo build",
     "dev": "turbo dev",
+    "start": "bun run build && turbo run start",
     "lint": "turbo lint",
     "format": "turbo format",
     "typecheck": "turbo typecheck"
