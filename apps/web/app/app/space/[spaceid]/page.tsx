@@ -20,7 +20,7 @@ export default function({params}: {params: Usable<{spaceid: string}>}) {
     return <div className="flex flex-col">
         <Tabs className="gap-0">
             <div className="flex flex-col">
-                <Item className="ml-2 h-[50px]">
+                <Item className="ml-2 h-[48px]">
                     <ItemMedia variant={"icon"}>
                         <BookOpenIcon />
                     </ItemMedia>
@@ -40,11 +40,13 @@ export default function({params}: {params: Usable<{spaceid: string}>}) {
                 </div>
             </div>
             <TabsContent value="pages" className="p-4">
-                <ItemGroup className="flex flex-col gap-0 w-full max-w-2xl mx-auto rounded-lg border-1">
+                <ItemGroup className="flex flex-col gap-0 w-full max-w-2xl mx-auto rounded-lg border-1 overflow-hidden">
                     {space.data?.pages.map((item, index) => {
                         return <div>
                             {index !== 0 && <Separator />}
-                            <Item>
+                            <Item className="hover:bg-foreground/5" onClick={() => {
+                                router.push("/app/space/" + spaceid + "/page/" + item.id)
+                            }}>
                                 <ItemMedia variant={"icon"}>
                                     <FileIcon />
                                 </ItemMedia>

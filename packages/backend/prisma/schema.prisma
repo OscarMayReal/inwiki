@@ -64,6 +64,7 @@ model SpaceMember {
   updatedAt DateTime @updatedAt
   role Role @default(MEMBER)
   pinned Boolean @default(false)
+  @@unique([spaceId, userId])
 }
 
 model Page {

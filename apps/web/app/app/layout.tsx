@@ -26,7 +26,7 @@ export default function InWikiLayout({
         </Button>
       </div> */}
       <CreateSpaceDialog open={createDialogOpen} setOpen={setCreateDialogOpen} />
-      <CreatePageDialog open={createPageOpen} setOpen={setCreatePageOpen} spaceId={params.spaceid} />
+      {typeof params.spaceid === "string" && <CreatePageDialog open={createPageOpen} setOpen={setCreatePageOpen} spaceId={params.spaceid} />}
       <Sidebar>
         {/* <SidebarHeader className="h-[50px]" /> */}
         <SidebarHeader className="pb-0 mb-0 flex flex-row h-auto gap-0">

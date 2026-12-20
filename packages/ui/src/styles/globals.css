@@ -1,4 +1,6 @@
 @import "tailwindcss";
+
+@plugin "tailwind-scrollbar-hide";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
@@ -48,6 +50,8 @@
     --radius-3xl: calc(var(--radius) * 2.2);
     --radius-4xl: calc(var(--radius) * 2.6);
     --font-sans: var(--font-sans);
+    --color-brand: var(--brand);
+    --color-highlight: var(--highlight);
 }
 
 :root {
@@ -75,6 +79,8 @@
     --chart-4: oklch(0.508 0.118 165.612);
     --chart-5: oklch(0.432 0.095 166.913);
     --radius: 0.625rem;
+    /* Plate UI brand tokens; existing project theme tokens remain unchanged. */
+    --brand: oklch(0.508 0.118 165.612);
     --sidebar: oklch(0.985 0 0);
     --sidebar-foreground: oklch(0.145 0 0);
     --sidebar-primary: oklch(0.596 0.145 163.225);
@@ -83,6 +89,7 @@
     --sidebar-accent-foreground: oklch(0.205 0 0);
     --sidebar-border: oklch(0.922 0 0);
     --sidebar-ring: oklch(0.708 0 0);
+    --highlight: oklch(0.852 0.199 91.936);
 }
 
 .dark {
@@ -117,6 +124,8 @@
     --sidebar-accent-foreground: oklch(0.985 0 0);
     --sidebar-border: oklch(1 0 0 / 10%);
     --sidebar-ring: oklch(0.556 0 0);
+    --brand: oklch(0.432 0.095 166.913);
+    --highlight: oklch(0.852 0.199 91.936);
 }
 
 @layer base {

@@ -2,6 +2,10 @@
   "extends": "@workspace/typescript-config/nextjs.json",
   "compilerOptions": {
     "paths": {
+      "@/components/*": [
+        "./components/*",
+        "../../packages/ui/src/components/*"
+      ],
       "@/*": ["./*"],
       "@workspace/ui/*": ["../../packages/ui/src/*"]
     },
