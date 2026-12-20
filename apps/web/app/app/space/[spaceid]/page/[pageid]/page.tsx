@@ -5,6 +5,7 @@ import type { Value } from "platejs";
 import { Button } from "@workspace/ui/components/button";
 import { FileIcon, SaveIcon } from "lucide-react";
 import { Usable, use, useEffect, useState } from "react";
+import { useWebMCP } from "use-webmcp-tool";
 
 export default function({params}: {params: Usable<{spaceid: string, pageid: string}>}) {
     const {spaceid, pageid} = use(params)
@@ -25,6 +26,16 @@ export default function({params}: {params: Usable<{spaceid: string, pageid: stri
             setValue(Array.isArray(page.data?.content) ? page.data.content as Value : EMPTY_EDITOR_VALUE)
         }
     }, [value, page.isLoading, page.error, page.data])
+
+    useWebMCP({
+        name: "save-page",
+        description: "Save the currrent page's content",
+        enabled: value !== null,
+        execute: async () => {
+            if (value === null) throw new Error("Page content is not loaded yet.")
+            saveMutation.mutate({ id: pageid, content: value })
+        }
+    })
 
     if (value == null) return null
 

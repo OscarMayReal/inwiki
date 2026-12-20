@@ -6,6 +6,8 @@ import { BookIcon, FileIcon, UsersIcon } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { type ReactNode, type Usable, use, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { useWebMCP } from "use-webmcp-tool";
+import z from "zod";
 
 export default function SpaceLayout({params, children}: {params: Usable<{spaceid: string}>, children: ReactNode}) {
     const {spaceid} = use(params)
@@ -17,6 +19,44 @@ export default function SpaceLayout({params, children}: {params: Usable<{spaceid
     const pathname = usePathname()
     const space = trpc.space.get.useQuery({
         id: spaceid
+    })
+    const createPage = trpc.space.createPage.useMutation({
+        onSuccess: () => {
+            space.refetch()
+        }
+    })
+
+    useWebMCP({
+        name: "list-pages",
+        description: "List all the pages in the current space",
+        execute: async () => {
+            return space.data?.pages
+        }
+    })
+
+    useWebMCP({
+        name: "navigate-to-page",
+        description: "Navigate to a page by its ID",
+        inputSchema: z.object({
+            id: z.string()
+        }).toJSONSchema(),
+        execute: async ({id}) => {
+            router.push("/app/space/" + spaceid + "/page/" + id)
+        }
+    })
+
+    useWebMCP({
+        name: "create-page",
+        description: "Create a new page in the current space",
+        inputSchema: z.object({
+            name: z.string()
+        }).toJSONSchema(),
+        execute: async ({name}) => {
+            return await createPage.mutateAsync({
+                name,
+                spaceId: space.data?.id
+            })
+        }
     })
     
     return <div className="flex min-h-0 flex-1 flex-col">
