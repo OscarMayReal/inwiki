@@ -35,7 +35,7 @@ cp packages/backend/env.example packages/backend/.env
 
 | Variable | Purpose |
 | --- | --- |
-| `NEXT_PUBLIC_API_URL` | Backend API origin (defaults to `http://localhost:3701`). |
+| `BACKEND_URL` | Backend origin used by the Next.js tRPC proxy (defaults to `http://localhost:3701`). |
 | `NEXT_PUBLIC_APP_ID` | Keystone application ID used by the web client. |
 | `NEXT_PUBLIC_KEYSTONE_URL` | Keystone API base URL. |
 | `NEXT_PUBLIC_KEYSTONE_FRONTEND_URL` | Keystone frontend URL used for sign-in. |
