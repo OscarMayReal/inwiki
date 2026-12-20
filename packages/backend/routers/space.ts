@@ -181,5 +181,39 @@ export const spaceRouter = t.router({
                 }
             })
             return newPage
+        }),
+
+    deletePage: authProcedure
+        .input(z.object({
+            id: z.string()
+        }))
+        .mutation(async (opts) => {
+            const page = await prisma.page.findUnique({
+                where: {
+                    id: opts.input.id
+                },
+                include: {
+                    space: {
+                        include: {
+                            members: true
+                        }
+                    }
+                }
+            })
+            if (!page) throw new TRPCError({
+                message: "Page not found",
+                code: "NOT_FOUND"
+            })
+            const membership = page?.space?.members.find(item => item.userId == opts.ctx.session.user.id)
+            if (!membership || membership.role == "VIEWER") throw new TRPCError({
+                message: "Unauthorised",
+                code: "UNAUTHORIZED"
+            })
+            const deletePage = await prisma.page.delete({
+                where: {
+                    id: opts.input.id
+                }
+            })
+            return deletePage
         })
 })

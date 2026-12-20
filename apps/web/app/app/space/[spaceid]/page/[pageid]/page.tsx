@@ -3,27 +3,48 @@ import { trpc } from "@/app/trpc/client";
 import { EMPTY_EDITOR_VALUE, PlateEditor } from "@/components/editor/plate-editor";
 import type { Value } from "platejs";
 import { Button } from "@workspace/ui/components/button";
-import { FileIcon, SaveIcon } from "lucide-react";
+import { ChevronDownIcon, FileIcon, SaveIcon, TextIcon, TrashIcon, XIcon } from "lucide-react";
 import { Usable, use, useEffect, useState } from "react";
 import { useWebMCP } from "use-webmcp-tool";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/dropdown-menu";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/dialog";
+import { Input } from "@/components/input";
+import z from "zod";
+import { useRouter } from "next/navigation";
 
 export default function({params}: {params: Usable<{spaceid: string, pageid: string}>}) {
+    const router = useRouter()
     const {spaceid, pageid} = use(params)
+    const [renameOpen, setRenameOpen] = useState(false)
+    const [name, setName] = useState("")
     const [value, setValue] = useState<Value | null>(null)
+    const [deletePageOpen, setDeletePageOpen] = useState(false)
+    const space = trpc.space.get.useQuery({
+        id: spaceid
+    })
     const page = trpc.space.getPage.useQuery({
         id: pageid
+    })
+    const deletePage = trpc.space.deletePage.useMutation({
+        onSuccess: () => {
+            space.refetch()
+            router.push("/app/space/" + spaceid)
+        }
     })
     const membership = trpc.space.getMembership.useQuery({
         spaceId: spaceid
     })
     const saveMutation = trpc.space.updatePage.useMutation({
         onSuccess: () => {
-            page.refetch()
+            page.refetch(),
+            space.refetch()
         }
     })
+
     useEffect(() => {
         if (value === null && !page.isLoading && !page.error && page.data !== null) {
-            setValue(Array.isArray(page.data?.content) ? page.data.content as Value : EMPTY_EDITOR_VALUE)
+            setValue(Array.isArray(page.data?.content) ? page.data.content as Value : EMPTY_EDITOR_VALUE),
+            setName(page.data?.name)
         }
     }, [value, page.isLoading, page.error, page.data])
 
@@ -37,13 +58,76 @@ export default function({params}: {params: Usable<{spaceid: string, pageid: stri
         }
     })
 
+    useWebMCP({
+        name: "rename-page",
+        description: "Rename the current page",
+        inputSchema: z.object({
+            name: z.string()
+        }).toJSONSchema(),
+        execute: async ({name}) => {
+            return await saveMutation.mutateAsync({ id: pageid, name })
+        }
+    })
+
+    useWebMCP({
+        name: "delete-page",
+        description: "Delete the current page",
+        annotations: { consequentialHint: true },
+        execute: async () => {
+            return await deletePage.mutateAsync({id: pageid})
+        }
+    })
+
     if (value == null) return null
 
     return <div className="flex flex-col w-full h-full">
         <div className="h-[48px] w-full flex flex-row border-b-1 items-center shrink-0">
-            <Button className="ml-2" variant={"ghost"}>
-                <FileIcon /> {page.data?.name}
-            </Button>
+            <DropdownMenu>
+                <DropdownMenuTrigger render={<Button className="ml-2" variant={"ghost"}>
+                    <FileIcon /> {page.data?.name} <ChevronDownIcon />
+                </Button>} />
+                <DropdownMenuContent>
+                    <DropdownMenuItem onClick={() => setRenameOpen(true)}>
+                        <TextIcon /> Rename
+                    </DropdownMenuItem>
+                    <DropdownMenuItem variant="destructive" onClick={() => setDeletePageOpen(true)}>
+                        <TrashIcon />Delete Page
+                    </DropdownMenuItem>
+                </DropdownMenuContent>
+            </DropdownMenu>
+            <Dialog open={renameOpen} onOpenChange={setRenameOpen}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Rename Page</DialogTitle>
+                    </DialogHeader>
+                    <Input value={name} onChange={(ev) => setName(ev.target.value)} />
+                    <DialogFooter>
+                        <Button variant={"outline"} onClick={() => setRenameOpen(false)}>
+                            <XIcon /> Cancel
+                        </Button>
+                        <Button onClick={() => {
+                            saveMutation.mutate({id: pageid, name: name})
+                            setRenameOpen(false)
+                        }}><SaveIcon />Rename</Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+            <Dialog open={deletePageOpen} onOpenChange={setDeletePageOpen}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Delete Page</DialogTitle>
+                        <DialogDescription>This cannot be undone</DialogDescription>
+                    </DialogHeader>
+                    <DialogFooter>
+                        <Button variant={"outline"} onClick={() => setDeletePageOpen(false)}>
+                            <XIcon /> Cancel
+                        </Button>
+                        <Button variant={"destructive"} onClick={() => {
+                            deletePage.mutate({id: pageid})
+                        }}><TrashIcon />Delete Page</Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
             <div className="flex-1" />
             <Button
                 className="mr-2"
